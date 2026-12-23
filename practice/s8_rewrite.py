@@ -35,6 +35,12 @@ from rag.store import get_vectorstore
 RUNS = 3
 BASE_SEARCHES = ("vector", "hybrid")
 MAX_WORKERS = 12
+HISTORY_LABELS = {
+    ("vector", "rewrite"): "벡터+다시쓰기(문장 1개)",
+    ("vector", "multi"): "벡터+다시쓰기",
+    ("hybrid", "rewrite"): "하이브리드+다시쓰기(문장 1개)",
+    ("hybrid", "multi"): "하이브리드+다시쓰기",
+}
 HISTORY_REASONS = {
     ("vector", "rewrite"): "일상어를 FAQ 용어로 바꾸면 낱말이 다른 질문을 찾는지 확인",
     ("vector", "multi"): "여러 표현으로 나눠 찾으면 다시 쓰기가 빗나가도 버티는지 확인",
@@ -136,35 +142,39 @@ def print_config(name: str, runs: list[list[ItemResult]], seconds: float) -> Non
 
 # ====== 검색 점수 재기 ======
 
-def measure_retrieval(searches: dict[str, SearchFunction], combos: list[Combo], k: int, reason: str | None) -> None:
-    """조합마다 RUNS번씩 재서 출력하고, 평균을 기록판에 남긴다."""
+def measure_retrieval(
+    searches: dict[str, SearchFunction], combos: list[Combo], ks: list[int], reason: str | None
+) -> None:
+    """조합과 k마다 RUNS번씩 재서 출력하고, 평균을 기록판에 남긴다."""
     items = load_dataset(DATASET_PATH)
     with ThreadPoolExecutor(MAX_WORKERS) as pool:
-        # 벡터와 하이브리드가 같은 문장으로 겨루도록 다시 쓰기는 회차마다 한 번만 한다
+        # 모든 조합과 k가 같은 문장으로 겨루도록 다시 쓰기는 회차마다 한 번만 한다
         methods = {combo.method.name: combo.method for combo in combos}
         expanded = {name: [expand_all(pool, method, items) for _ in range(RUNS)] for name, method in methods.items()}
-        baseline = pool.submit(evaluate, searches["vector"], items, k)
+        baseline = pool.submit(evaluate, searches["vector"], items, ks[0])
         futures = {
-            (combo.base, combo.method.name): [
+            (combo.base, combo.method.name, k): [
                 pool.submit(evaluate, with_expanded(searches[combo.base], by_question), items, k)
                 for by_question in expanded[combo.method.name]
             ]
             for combo in combos
+            for k in ks
         }
         results = {key: [future.result() for future in runs] for key, runs in futures.items()}
 
     print_expanded(baseline.result(), {name: runs[0] for name, runs in expanded.items()})
-    print(f"\n===== {len(items)}문항, k={k}, {RUNS}회 평균 =====")
-    print_config("vector (다시 쓰기 없음)", [baseline.result()], mean_seconds(baseline.result()))
-    for (base, method_name), runs in results.items():
+    print(f"\n===== {len(items)}문항, {RUNS}회 평균 =====")
+    print_config(f"vector k={ks[0]} (다시 쓰기 없음)", [baseline.result()], mean_seconds(baseline.result()))
+    for (base, method_name, k), runs in results.items():
         rewrite_times = [entry.seconds for by_question in expanded[method_name] for entry in by_question.values()]
         search_seconds = sum(mean_seconds(run) for run in runs) / len(runs)
         seconds = sum(rewrite_times) / len(rewrite_times) + search_seconds
-        print_config(f"{base}+{method_name}", runs, seconds)
+        print_config(f"{base}+{method_name} k={k}", runs, seconds)
 
         total = average([result.score for run in runs for result in run])
         options = f"k={k} search={base} rewrite={method_name} runs={RUNS}"
-        label = f"v3-{base}-{method_name}-k{k}-q24"
+        # 기본 k로 잰 줄은 기법 이름만, k를 바꿔 잰 줄은 k까지 적는다
+        label = HISTORY_LABELS[base, method_name] + ("" if k == get_settings().top_k else f" k={k}")
         why = reason or HISTORY_REASONS[base, method_name]
         save_history(HISTORY_PATH, label, len(items), options, total, seconds, why)
     print(f"\n기록 : {HISTORY_PATH}")
@@ -172,19 +182,22 @@ def measure_retrieval(searches: dict[str, SearchFunction], combos: list[Combo], 
 
 # ====== 답변 재기 ======
 
-def measure_answers(searches: dict[str, SearchFunction], combos: list[Combo], k: int, model_name: str) -> None:
-    """조합마다 10문항에 답하게 하고, 정답 기준과 나란히 출력한다."""
+def measure_answers(
+    searches: dict[str, SearchFunction], combos: list[Combo], ks: list[int], model_name: str
+) -> None:
+    """조합과 k마다 10문항에 답하게 하고, 정답 기준과 나란히 출력한다."""
     answer_key = load_answer_key(ANSWER_KEY_PATH)
     items = [item for item in load_dataset(DATASET_PATH) if item.id in answer_key]
     answer_chain = PROMPT | get_answer_model(model_name)
-    with ThreadPoolExecutor(len(combos)) as pool:
+    with ThreadPoolExecutor(len(combos) * len(ks)) as pool:
         futures = {
-            combo.name: pool.submit(
+            (combo.name, k): pool.submit(
                 answer_items, with_live_rewrite(searches[combo.base], combo.method), k, answer_chain, items
             )
             for combo in combos
+            for k in ks
         }
-    for name, future in futures.items():
+    for (name, k), future in futures.items():
         print_results(Experiment(name, k), future.result(), answer_key)
 
 
@@ -198,7 +211,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="질문 다시 쓰기 재기")
     parser.add_argument("--answers", action="store_true", help="검색 점수 대신 10문항의 답변을 출력")
     parser.add_argument("--only", choices=names, help="이 조합만 재기 (없으면 네 조합 모두)")
-    parser.add_argument("--k", type=int, default=settings.top_k, help="가져올 FAQ 개수 (기본: .env의 TOP_K)")
+    parser.add_argument("--k", type=int, nargs="+", default=[settings.top_k], help="가져올 FAQ 개수, 여러 개 가능 (기본: .env의 TOP_K)")
     parser.add_argument("--reason", help="기록 끝에 남길 기법 적용 이유")
     args = parser.parse_args()
     combos = select_combos(methods, args.only)

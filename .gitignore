@@ -15,5 +15,8 @@ wheels/
 # 벡터 DB (실행하면 다시 생긴다)
 data/qdrant/
 
+# 내려받은 리랭커 모델 (처음 쓸 때 다시 받는다)
+models/
+
 # IDE 설정
 .idea/

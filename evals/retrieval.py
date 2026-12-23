@@ -5,7 +5,6 @@ import csv
 import json
 import time
 from dataclasses import dataclass
-from datetime import datetime
 from pathlib import Path
 
 from langchain_qdrant import QdrantVectorStore
@@ -20,7 +19,7 @@ from rag.store import get_vectorstore
 DATASET_PATH = Path(__file__).with_name("dataset.jsonl")
 # 점수 기록판: 잴 때마다 한 줄씩 쌓인다
 HISTORY_PATH = Path(__file__).with_name("history.csv")
-HISTORY_HEADER = ("시각", "label", "문항 수", "설정", "hit", "mrr", "recall", "초", "기법 적용 이유")
+HISTORY_HEADER = ("label", "문항 수", "설정", "hit", "mrr", "recall", "초", "기법 적용 이유")
 
 
 # ====== 자료 모양 ======
@@ -151,7 +150,7 @@ def save_history(
         if is_new:
             writer.writerow(HISTORY_HEADER)
         writer.writerow([
-            datetime.now().strftime("%Y-%m-%d %H:%M"), label, count, options,
+            label, count, options,
             f"{score.hit:.3f}", f"{score.rr:.3f}", f"{score.recall:.3f}", f"{seconds:.2f}", reason,
         ])
 
