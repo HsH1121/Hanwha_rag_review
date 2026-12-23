@@ -1,0 +1,24 @@
+{"id": "q01", "type": "제목", "question": "헬프데스크 운영 시간이 어떻게 돼?", "gold_faqs": ["FAQ-001"]}
+{"id": "q02", "type": "제목", "question": "메일함 용량이 꽉 찼는데 어떻게 해?", "gold_faqs": ["FAQ-301"]}
+{"id": "q03", "type": "제목", "question": "노트북 교체 주기가 몇 년이야?", "gold_faqs": ["FAQ-401"]}
+{"id": "q04", "type": "제목", "question": "VPN이 자꾸 끊기는데 왜 그래?", "gold_faqs": ["FAQ-203"]}
+{"id": "q05", "type": "일상어", "question": "로그인을 여러 번 틀렸더니 아예 안 들어가져", "gold_faqs": ["FAQ-102"]}
+{"id": "q06", "type": "일상어", "question": "폰을 새로 샀더니 인증번호가 안 떠", "gold_faqs": ["FAQ-105"]}
+{"id": "q07", "type": "일상어", "question": "커피를 쏟았는데 내가 물어내야 해?", "gold_faqs": ["FAQ-402"]}
+{"id": "q08", "type": "일상어", "question": "지하철에 회사 컴퓨터를 두고 내렸어", "gold_faqs": ["FAQ-403"]}
+{"id": "q09", "type": "일상어", "question": "파일이 안 열리고 돈을 보내라는 창이 떴어", "gold_faqs": ["FAQ-604"]}
+{"id": "q10", "type": "일상어", "question": "챗GPT에 회의록 넣고 요약시켜도 돼?", "gold_faqs": ["FAQ-503"]}
+{"id": "q11", "type": "세부", "question": "대용량 첨부 링크는 며칠 동안 열려?", "gold_faqs": ["FAQ-302"]}
+{"id": "q12", "type": "세부", "question": "디자인 업무라 모니터가 3대 필요한데 누구 승인을 받아야 해?", "gold_faqs": ["FAQ-404"]}
+{"id": "q13", "type": "세부", "question": "손님이 쓸 와이파이 비밀번호는 어디서 알려 줘?", "gold_faqs": ["FAQ-602"]}
+{"id": "q14", "type": "세부", "question": "업데이트하고 재부팅을 계속 미루면 어떻게 돼?", "gold_faqs": ["FAQ-504"]}
+{"id": "q15", "type": "복합", "question": "재택근무하려면 뭐가 필요하고 OTP는 어떻게 등록해?", "gold_faqs": ["FAQ-204", "FAQ-104"]}
+{"id": "q16", "type": "복합", "question": "해외 출장 가는데 VPN 신청은 언제까지 하고, 호텔 와이파이에서 접속이 막히면 어떻게 해?", "gold_faqs": ["FAQ-205", "FAQ-202"]}
+{"id": "q17", "type": "복합", "question": "피싱 메일에 속아서 비밀번호를 입력했어. 어디에 알리고 새 비밀번호는 어떤 규칙으로 만들어?", "gold_faqs": ["FAQ-304", "FAQ-103"]}
+{"id": "q18", "type": "복합", "question": "외부에 자료를 넘겨야 하는데 USB를 써도 돼? 아니면 메일로 몇 GB까지 보낼 수 있어?", "gold_faqs": ["FAQ-601", "FAQ-302"]}
+{"id": "q19", "type": "일상어", "question": "거래처에 보낸 메일이 자꾸 되돌아와", "gold_faqs": ["FAQ-303"]}
+{"id": "q20", "type": "일상어", "question": "예전에 나눈 채팅을 언제까지 다시 볼 수 있어?", "gold_faqs": ["FAQ-305"]}
+{"id": "q21", "type": "일상어", "question": "복사기에서 종이가 안 나와", "gold_faqs": ["FAQ-405"]}
+{"id": "q22", "type": "일상어", "question": "포토샵 좀 깔아 줘", "gold_faqs": ["FAQ-501"]}
+{"id": "q23", "type": "일상어", "question": "엑셀을 열었더니 정품이 아니라고 떠", "gold_faqs": ["FAQ-502"]}
+{"id": "q24", "type": "일상어", "question": "화장실 갈 때도 컴퓨터를 잠가 놔야 해?", "gold_faqs": ["FAQ-603"]}
