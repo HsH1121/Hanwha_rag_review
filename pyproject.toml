@@ -1,0 +1,17 @@
+[project]
+name = "rag-review"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.168.4",
+    "grandalf>=0.8",
+    "httpx>=0.29.0",
+    "langchain-openai>=1.8.8",
+    "langchain-qdrant>=1.2.0",
+    "langchain-text-splitters>=1.2.0",
+    "python-dotenv>=1.2.4",
+    "streamlit>=1.69.0",
+    "uvicorn>=0.58.0",
+]
