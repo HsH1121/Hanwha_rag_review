@@ -19,7 +19,13 @@
 | 3 | 직접 만드는 RAG (체인 없이) | `practice/s3_rag_by_hand.py` |
 | 4 | LCEL로 옮기기 | `rag/chain.py`, `practice/s4_lcel.py` |
 | 5 | FAQ 챗봇 (FastAPI + Streamlit) | `api/`, `app_ui.py` |
+| 6 | 검색 점수 재기 (Hit@k, MRR, k 바꾸기) | `evals/dataset.jsonl`, `evals/retrieval.py` |
+| 7 | 하이브리드 검색 (BM25 + 벡터, RRF) | `rag/hybrid.py`, `practice/s7_hybrid.py` |
+| 8 | 질문 다시 쓰기 | `rag/rewrite.py`, `practice/s8_rewrite.py` |
+| 9 | 리랭커 | `rag/rerank.py`, `practice/s9_rerank.py` |
+| 10 | 점수가 오른 방법만 챗봇에 적용 | 새 파일 없음 (`rag/chain.py`, `api/`, `app_ui.py`를 고친다) |
 
+- 6~10단계는 노션 한화 STEP 04(RAG 최적화)를 이 FAQ 챗봇에 맞춰 옮긴 것이다. `step04-rag-optimization` 브랜치에서 작업한다.
 - 이 표는 단계의 **범위**만 정한다. 단계별 세부 요건은 그때그때 내가 지시한다.
 - 지금 단계의 파일만 만들고 고친다. 앞 단계 파일을 고쳐야 하면 먼저 이유를 말하고 확인을 받는다.
 

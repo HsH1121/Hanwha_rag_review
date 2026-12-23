@@ -11,3 +11,9 @@ wheels/
 
 # 환경 변수 (API 키)
 .env
+
+# 벡터 DB (실행하면 다시 생긴다)
+data/qdrant/
+
+# IDE 설정
+.idea/
