@@ -20,7 +20,7 @@ from rag.store import get_vectorstore
 DATASET_PATH = Path(__file__).with_name("dataset.jsonl")
 # 점수 기록판: 잴 때마다 한 줄씩 쌓인다
 HISTORY_PATH = Path(__file__).with_name("history.csv")
-HISTORY_HEADER = ("시각", "label", "문항 수", "설정", "hit", "mrr", "recall", "초")
+HISTORY_HEADER = ("시각", "label", "문항 수", "설정", "hit", "mrr", "recall", "초", "기법 적용 이유")
 
 
 # ====== 자료 모양 ======
@@ -140,8 +140,10 @@ def print_incomplete(results: list[ItemResult]) -> None:
         missing = [gold_id for gold_id in result.item.gold_faqs if gold_id not in found_ids]
         print(f"  {result.item.id} {result.item.question} → 빠짐: {', '.join(missing)}")
 
-def save_history(path: Path, label: str, count: int, options: str, score: Score, seconds: float) -> None:
-    """점수 기록판에 한 줄 더한다. 파일이 없으면 제목 줄부터 쓴다."""
+def save_history(
+    path: Path, label: str, count: int, options: str, score: Score, seconds: float, reason: str
+) -> None:
+    """점수 기록판에 적용 이유와 함께 한 줄 더한다. 파일이 없으면 제목 줄부터 쓴다."""
     is_new = not path.exists()
     # utf-8-sig: 엑셀에서 한글이 깨지지 않는다
     with path.open("a", newline="", encoding="utf-8-sig" if is_new else "utf-8") as file:
@@ -150,7 +152,7 @@ def save_history(path: Path, label: str, count: int, options: str, score: Score,
             writer.writerow(HISTORY_HEADER)
         writer.writerow([
             datetime.now().strftime("%Y-%m-%d %H:%M"), label, count, options,
-            f"{score.hit:.3f}", f"{score.rr:.3f}", f"{score.recall:.3f}", f"{seconds:.2f}",
+            f"{score.hit:.3f}", f"{score.rr:.3f}", f"{score.recall:.3f}", f"{seconds:.2f}", reason,
         ])
 
 
@@ -161,6 +163,7 @@ def parse_args(default_k: int) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="검색 점수 재기")
     parser.add_argument("--k", type=int, default=default_k, help="가져올 FAQ 개수 (기본: .env의 TOP_K)")
     parser.add_argument("--label", default="vector", help="기록에 붙일 이름")
+    parser.add_argument("--reason", default="", help="기록 끝에 남길 기법 적용 이유")
     return parser.parse_args()
 
 def main() -> None:
@@ -181,7 +184,7 @@ def main() -> None:
     print_items(results)
     print_summary(args.label, results, args.k, seconds)
     print_incomplete(results)
-    save_history(HISTORY_PATH, args.label, len(results), f"k={args.k}", total, seconds)
+    save_history(HISTORY_PATH, args.label, len(results), f"k={args.k}", total, seconds, args.reason)
     print(f"\n기록 : {HISTORY_PATH}")
 
 

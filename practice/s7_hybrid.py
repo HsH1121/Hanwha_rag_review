@@ -35,6 +35,10 @@ FETCH_K = 10
 TOKENIZE_EXAMPLES = ("인증서 만료 오류가 나요", "ALAB-4F가 뭐야?", "포토샵 좀 깔아 줘", "엑셀을 열었더니 정품이 아니라고 떠")
 # 기준 점수(vector)는 6단계에서 기록했으므로 새로 잰 두 가지만 남긴다
 HISTORY_LABELS = {"keyword": "v2-keyword-q24", "hybrid": "v2-hybrid-q24"}
+HISTORY_REASONS = {
+    "keyword": "벡터가 놓친 문항을 같은 낱말로 찾을 수 있는지 확인",
+    "hybrid": "벡터와 키워드가 서로의 약점을 메우는지 확인",
+}
 
 SearchFunction = Callable[[str, int], list[Document]]
 
@@ -124,7 +128,7 @@ def main() -> None:
         results = results_by_mode[mode]
         options = f"k={k} search={mode}" + (f" fetch_k={FETCH_K}" if mode == "hybrid" else "")
         total = average([result.score for result in results])
-        save_history(HISTORY_PATH, label, len(results), options, total, mean_seconds(results))
+        save_history(HISTORY_PATH, label, len(results), options, total, mean_seconds(results), HISTORY_REASONS[mode])
     print(f"\n기록 : {HISTORY_PATH}")
 
 
