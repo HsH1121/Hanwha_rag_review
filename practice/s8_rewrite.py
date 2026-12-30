@@ -173,8 +173,7 @@ def measure_retrieval(
 
         total = average([result.score for run in runs for result in run])
         options = f"k={k} search={base} rewrite={method_name} runs={RUNS}"
-        # 기본 k로 잰 줄은 기법 이름만, k를 바꿔 잰 줄은 k까지 적는다
-        label = HISTORY_LABELS[base, method_name] + ("" if k == get_settings().top_k else f" k={k}")
+        label = f"{HISTORY_LABELS[base, method_name]} k={k}"
         why = reason or HISTORY_REASONS[base, method_name]
         save_history(HISTORY_PATH, label, len(items), options, total, seconds, why)
     print(f"\n기록 : {HISTORY_PATH}")

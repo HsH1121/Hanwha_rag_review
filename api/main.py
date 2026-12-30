@@ -9,8 +9,11 @@ from langchain_core.documents import Document
 from langchain_qdrant import QdrantVectorStore
 
 from api.schemas import AskRequest, AskResponse, Source
-from rag.chain import build_rag_chain
+from rag.chain import build_chatbot_chain
 from rag.config import get_settings
+from rag.hybrid import KeywordSearch
+from rag.loader import load_faq
+from rag.splitter import split_by_faq
 from rag.store import get_vectorstore
 
 
@@ -37,11 +40,12 @@ def pick_sources(cited_ids: list[str], docs: list[Document]) -> list[Source]:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """켜질 때 벡터 DB와 체인을 한 번만 만들고, 꺼질 때 Qdrant 클라이언트를 닫는다."""
+    """켜질 때 벡터 DB, 키워드 색인, 체인을 한 번만 만들고, 꺼질 때 Qdrant 클라이언트를 닫는다."""
     settings = get_settings()
+    keyword = KeywordSearch(split_by_faq(load_faq(settings.faq_path)))
     store = get_vectorstore(settings.faq_path, settings.qdrant_path, settings.collection, settings.embedding_model)
     try:
-        app.state.chain = build_rag_chain(store, settings.top_k, settings.model_name)
+        app.state.chain = build_chatbot_chain(store, keyword, settings.top_k, settings.model_name)
         app.state.categories = load_categories(store)
         logger.info("벡터 DB와 체인 준비 완료 (분류 %d개)", len(app.state.categories))
         yield
@@ -67,9 +71,12 @@ def ask(body: AskRequest, request: Request) -> AskResponse:
         logger.exception("답변 실패: %s", body.question)
         raise HTTPException(status_code=502, detail="답변을 만드는 중 오류가 났습니다. 잠시 후 다시 시도해 주세요.") from error
 
-    # 틀린 답이 나왔을 때 검색과 답 만들기 중 어디가 틀렸는지 가릴 수 있게 남긴다
+    # 틀린 답이 나왔을 때 다시 쓰기, 검색, 답 만들기 중 어디가 틀렸는지 가릴 수 있게 남긴다
     found = ", ".join(f"{doc.metadata['faq_id']}({doc.metadata['score']:.4f})" for doc in result["docs"])
-    logger.info("질문: %s | 분류: %s | 검색: %s | LLM이 적은 출처: %s", body.question, body.category or "전체", found, answer.sources)
+    logger.info(
+        "질문: %s | 분류: %s | 다시 쓴 질문: %s | 검색: %s | LLM이 적은 출처: %s",
+        body.question, body.category or "전체", " / ".join(result["queries"][1:]), found, answer.sources,
+    )
     return AskResponse(answer=answer.answer, sources=sources)
 
 @app.get("/categories")
