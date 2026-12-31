@@ -27,6 +27,7 @@ class Settings:
     qdrant_path: Path
     collection: str
     top_k: int
+    agent_max_steps: int
 
 
 def _require(name: str) -> str:
@@ -51,4 +52,5 @@ def get_settings() -> Settings:
         qdrant_path=PROJECT_ROOT / _require("QDRANT_PATH"),
         collection=_require("COLLECTION"),
         top_k=int(_require("TOP_K")),
+        agent_max_steps=int(_require("AGENT_MAX_STEPS")),
     )

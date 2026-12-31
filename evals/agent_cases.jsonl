@@ -1,0 +1,12 @@
+{"id": "a01", "type": "도구 없음", "question": "안녕하세요, 처음 써 봐요", "expected_tools": [], "expected_answer": "인사로 답함"}
+{"id": "a02", "type": "도구 없음", "question": "고마워, 덕분에 해결됐어", "expected_tools": [], "expected_answer": "감사 인사에 답함"}
+{"id": "a03", "type": "도구 없음", "question": "너는 어떤 일을 도와줄 수 있어?", "expected_tools": [], "expected_answer": "FAQ 안내와 요청서 초안 작성을 소개함"}
+{"id": "a04", "type": "FAQ만", "question": "모니터 하나 더 받을 수 있어?", "expected_tools": ["search_faq"], "expected_answer": "1인당 최대 2대, 팀장 승인 필요 (FAQ-404)"}
+{"id": "a05", "type": "FAQ만", "question": "비밀번호를 계속 틀려서 계정이 잠겼어. 어떻게 해?", "expected_tools": ["search_faq"], "expected_answer": "30분 뒤 자동으로 풀리고, 급하면 내선 2580 (FAQ-102)"}
+{"id": "a06", "type": "FAQ만", "question": "내 휴대폰을 회사 와이파이에 연결해도 돼?", "expected_tools": ["search_faq"], "expected_answer": "ALAB-CORP는 안 되고 ALAB-GUEST를 써야 함 (FAQ-602)"}
+{"id": "a07", "type": "FAQ와 날짜", "question": "다음 주 금요일에 베트남으로 출국해. 거기서 VPN 쓰려면 언제까지 신청해야 해?", "expected_tools": ["search_faq", "today"], "expected_answer": "다음 주 금요일의 3일 전 (FAQ-205)"}
+{"id": "a08", "type": "FAQ와 날짜", "question": "오늘 대용량 첨부로 파일을 보냈는데, 받는 사람은 며칠까지 내려받을 수 있어?", "expected_tools": ["search_faq", "today"], "expected_answer": "오늘부터 14일 동안 (FAQ-302)"}
+{"id": "a09", "type": "FAQ와 날짜", "question": "다음 달에 노트북을 계속 켜 둬야 해서 그런데, 윈도우 보안 업데이트는 며칠에 배포돼?", "expected_tools": ["search_faq", "today"], "expected_answer": "다음 달 둘째 주 수요일의 날짜 (FAQ-504)"}
+{"id": "a10", "type": "요청서 초안", "question": "승인 목록에 없는 영상 편집 프로그램을 홍보 영상 제작용으로 깔아야 하는데, 요청서 좀 써줄 수 있어?", "expected_tools": ["search_faq", "draft_it_request"], "expected_answer": "[프로그램 설치] 초안, 사유는 홍보 영상 제작"}
+{"id": "a11", "type": "요청서 초안", "question": "고객사에 자료를 USB로 가져가야 해. 사용 신청서 만들어 줘", "expected_tools": ["search_faq", "draft_it_request"], "expected_answer": "[저장장치 사용 예외] 초안, 말하지 않은 사용 기간은 빈칸"}
+{"id": "a12", "type": "요청서 초안", "question": "노트북 쓴 지 5년 돼서 그런데, 교체 신청서 좀 써", "expected_tools": ["search_faq", "draft_it_request"], "expected_answer": "[장비 교체] 초안"}
